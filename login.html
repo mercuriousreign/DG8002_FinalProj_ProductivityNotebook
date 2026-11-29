@@ -10,20 +10,43 @@
   </head>
 
   <body>
-    <div id="form" class="flex justify-center px-8 pt-8">
-      <div class="w-14 flex-initial">
-        <h2>Login</h2>
-        <input
-          class="placeholder:text-gray-500 placeholder:italic ..."
-          type="text"
-          id="username"
-          name="username"
-          placeholder="Enter username"
-          required
-        />
-
-        <input type="submit" value="Sign In" />
-        <h1>Login</h1>
+    <div id="form" class="flex justify-center px-8 pt-52">
+      <div class="flex-col">
+        <div class="flex-row">
+          <div
+            class="bg-[url(icons/layer1.svg)] w-fit h-fit bg-contain bg-no-repeat"
+          ></div>
+          <div
+            class="bg-[url(icons/clipart-0061%204.svg)] w-[247px] h-[246px] bg-contain bg-no-repeat"
+          ></div>
+        </div>
+        <!-- <img src="icons/clipart-0061%204.svg" width="150" height="150" />
+        <img src="icons/layer1.svg" width="247" height="246" /> -->
+      </div>
+      <div class="flex-col">
+        <h1 class="text-3xl">Productive Notebook</h1>
+        <div class="flex flex-row justify-around">
+          <h3 class="text-xl px-1">Username</h3>
+          <input
+            class="border-b-2 placeholder:text-gray-500 placeholder:italic ..."
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter Username"
+            required
+          />
+        </div>
+        <div class="flex flex-row justify-around">
+          <h3 class="text-xl px-1">Password</h3>
+          <input
+            class="border-b-2 placeholder:text-gray-500 placeholder:italic ..."
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter Password"
+            required
+          />
+        </div>
       </div>
     </div>
   </body>
