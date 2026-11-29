@@ -1,3 +1,25 @@
+@import 'tailwindcss';
+
+@import 'tailwindcss/preflight.css' layer(base);
+
+/* @layer base {
+  h1 {
+    font-size: var(--text-4xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: --spacing(4);
+  }
+  h2 {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: --spacing(3);
+  }
+  h3 {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: --spacing(2);
+  }
+} */
+
 @keyframes slideAndFade {
   0% {
     opacity: 0;
@@ -14,6 +36,13 @@
 }
 
 #form {
+  animation-name: slideAndFade;
+  animation-duration: 0.8s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+.btns {
   animation-name: slideAndFade;
   animation-duration: 0.8s;
   animation-timing-function: ease-out;

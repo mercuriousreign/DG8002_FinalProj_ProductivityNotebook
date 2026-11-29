@@ -332,3 +332,8 @@ function exportPng() {
   link.href = dataUrl
   link.click()
 }
+
+document.addEventListener('resize', () => {
+  stage.width = innerWidth
+  stage.height = innerHeight
+})
