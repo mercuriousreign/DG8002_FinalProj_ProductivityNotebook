@@ -10,10 +10,17 @@
   </head>
 
   <body>
-    <div class="btns" style="position: absolute; top: 20px; z-index: 2">
-      <button id="rect" onclick="drawing()">Just draw</button>
-      <button id="recting" onclick="exportPng()">exporting func</button>
-      <button id="rectingnot" onclick="addtext()">text func</button>
+    <div class="title z-10">Filename</div>
+    <div class="btns flex flex-col absolute top-20 left-0 z-10">
+      <button id="rect" class="rounded-sm outline-1" onclick="drawing()">
+        Just draw
+      </button>
+      <button id="recting" class="rounded-sm outline-1" onclick="exportPng()">
+        exporting func
+      </button>
+      <button id="rectingnot" class="rounded-sm outline-1" onclick="addtext()">
+        text func
+      </button>
     </div>
     <div id="container"></div>
   </body>
