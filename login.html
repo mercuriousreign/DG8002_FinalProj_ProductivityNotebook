@@ -4,14 +4,13 @@
     <meta charset="UTF-8" />
     <title>My Website</title>
     <link rel="stylesheet" href="style.css" />
-    <script src="https://unpkg.com/konva@10/konva.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- <script src="script.js" defer></script> -->
+    <script src="login.js" defer></script>
   </head>
 
   <body>
     <div id="form" class="flex justify-center px-8 pt-52">
-      <div class="flex-col">
+      <div id="notebook" class="flex-col">
         <div class="flex-row">
           <div
             class="bg-[url(icons/layer1.svg)] w-fit h-fit bg-contain bg-no-repeat"
@@ -23,9 +22,9 @@
         <!-- <img src="icons/clipart-0061%204.svg" width="150" height="150" />
         <img src="icons/layer1.svg" width="247" height="246" /> -->
       </div>
-      <div class="flex-col">
-        <h1 class="text-3xl">Productive Notebook</h1>
-        <div class="flex flex-row justify-around">
+      <form class="flex-col">
+        <h1 class="text-3xl py-3">Productive Notebook</h1>
+        <div class="flex flex-row justify-around py-3">
           <h3 class="text-xl px-1">Username</h3>
           <input
             class="border-b-2 placeholder:text-gray-500 placeholder:italic ..."
@@ -41,13 +40,29 @@
           <input
             class="border-b-2 placeholder:text-gray-500 placeholder:italic ..."
             type="text"
-            id="username"
-            name="username"
+            id="password"
+            name="password"
             placeholder="Enter Password"
             required
           />
         </div>
-      </div>
+        <div class="flex flex-row">
+          <button
+            type="submit"
+            class="bg-blue-500 rounded-2xl m-2 p-3 outline-2 outline-amber-200"
+          >
+            Login
+          </button>
+        </div>
+      </form>
+      <button
+        type="submit"
+        value="register"
+        onclick="onRegister()"
+        class="bg-blue-500 rounded-2xl m-2 p-3 outline-2 outline-amber-200"
+      >
+        Register
+      </button>
     </div>
   </body>
 </html>

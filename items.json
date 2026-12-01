@@ -1,0 +1,4 @@
+[
+  { "id": 1, "username": "admin", "pass": "pass", "files": { "file1": {} } },
+  { "id": 2, "username": "notadmin", "pass": "pass", "files": { "file1": {} } }
+]

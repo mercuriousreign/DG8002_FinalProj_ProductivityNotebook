@@ -1,0 +1,51 @@
+const form = document.getElementById('form')
+const username = document.getElementById('username')
+const pass = document.getElementById('password')
+
+const data = [
+  { id: 1, username: 'admin', pass: 'pass', files: { file1: {} } },
+  { id: 2, username: 'notadmin', pass: 'pass', files: { file1: {} } },
+]
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault()
+
+  const inputname = username.value.trim()
+  const inputpass = pass.value
+
+  if (inputname === '') {
+    console.log('cant be blank')
+    username.value = 'Cant be blank'
+  }
+  try {
+    const userdata = data.find((user) => user.username === inputname)
+    console.log(userdata)
+    if (userdata.pass === inputpass) {
+      console.log('stuffs')
+      sessionStorage.setItem('currentUser', JSON.stringify(userdata))
+      window.location.href = 'gallery.html'
+    }
+  } catch (error) {
+    console.log('user not found')
+  }
+})
+
+function onRegister() {
+  const inputname = username.value.trim()
+  const inputpass = pass.value
+
+  try {
+    const userdata = data.find((user) => user.username === inputname)
+    if (!userdata) {
+      data.join({
+        id: data.length + 1,
+        username: 'inputname',
+        pass: 'inputpass',
+        files: { file1: {} },
+      })
+      sessionStorage.setItem('currentUser', JSON.stringify(userdata))
+    }
+  } catch (error) {
+    console.log('user not found')
+  }
+}
