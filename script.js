@@ -333,6 +333,37 @@ function exportPng() {
   link.click()
 }
 
+function addIMG() {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/*'
+
+  // 2. Listen for the user selecting a file
+  input.onchange = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+
+    const objectUrl = URL.createObjectURL(file)
+    const img = new Image()
+
+    img.onload = () => {
+      const konvaImage = new Konva.Image({
+        x: 50,
+        y: 50,
+        image: img,
+        draggable: true,
+      })
+
+      layer.add(konvaImage)
+      URL.revokeObjectURL(objectUrl)
+    }
+
+    img.src = objectUrl
+  }
+  console.log('wiee')
+  input.click()
+}
+
 document.addEventListener('resize', () => {
   stage.width = innerWidth
   stage.height = innerHeight
