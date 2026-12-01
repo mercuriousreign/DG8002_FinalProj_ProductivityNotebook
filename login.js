@@ -40,9 +40,11 @@ form.addEventListener('submit', (event) => {
 
     try {
       const userdata = data.find((user) => user.username === inputname)
+
       if (!userdata) {
-        data.join({
-          id: data.length + 1,
+        const nextId = data.length > 0 ? data[data.length - 1].id + 1 : 1
+        data.push({
+          id: nextId,
           username: inputname,
           pass: inputpass,
           files: { file1: {} },
