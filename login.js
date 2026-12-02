@@ -3,8 +3,8 @@ const username = document.getElementById('username')
 const pass = document.getElementById('password')
 
 const data = [
-  { id: 1, username: 'admin', pass: 'pass', files: { file1: {} } },
-  { id: 2, username: 'notadmin', pass: 'pass', files: { file1: {} } },
+  { id: 1, username: 'admin', pass: 'pass', files: [{ name: "nothing",content:null },{ name: "k",content:null }]},
+  { id: 2, username: 'notadmin', pass: 'pass', files: [] },
 ]
 
 form.addEventListener('submit', (event) => {
