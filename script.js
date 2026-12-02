@@ -5,54 +5,47 @@ let isDrawing = false
 let mode = 'nothing'
 
 let logging = document.getElementById('log')
+
 logging.innerText = isDrawing
 
+if (sessionStorage.getItem('project')) {
+  let data = sessionStorage.getItem('project')
+  var stage = JSON.parse(data)
+  var file = sessionStorage.getItem('projectname')
+  const filename = document.getElementById(filename)
+  filename.innerText = file
+} else {
+  var stage = new Konva.Stage({
+    container: 'container',
+    width: width,
+    height: height,
+    draggable: true,
+  })
 
-window.addEventListener('DOMContentLoaded', () => {
+  var layer = new Konva.Layer()
+  stage.add(layer)
 
-  if (sessionStorage.getItem("project")){
-    let data = sessionStorage.getItem("project")
-    var stage = JSON.parse(data)
-
+  // Generate grid of dots
+  var gridSpacing = 40
+  var gridRange = 2000
+  for (var x = -gridRange; x <= gridRange; x += gridSpacing) {
+    for (var y = -gridRange; y <= gridRange; y += gridSpacing) {
+      layer.add(
+        new Konva.Circle({
+          x: x,
+          y: y,
+          radius: 1,
+          fill: '#ccc',
+          listening: false,
+        }),
+      )
+    }
   }
-  else{
+}
 
-var stage = new Konva.Stage({
-  container: 'container',
-  width: width,
-  height: height,
-  draggable: true,
-})
-
-var layer = new Konva.Layer()
-stage.add(layer)
-
-// Generate grid of dots
-var gridSpacing = 40
-var gridRange = 2000
-for (var x = -gridRange; x <= gridRange; x += gridSpacing) {
-  for (var y = -gridRange; y <= gridRange; y += gridSpacing) {
-    layer.add(
-      new Konva.Circle({
-        x: x,
-        y: y,
-        radius: 1,
-        fill: '#ccc',
-        listening: false,
-      }),
-    )
-  }
-}}
-
-})
-
-
-
-
-
-function goback(){
-  sessionStorage.removeItem("project")
-  window.location.href ="gallery.html"
+function goback() {
+  sessionStorage.removeItem('project')
+  window.location.href = 'gallery.html'
 }
 
 function getSvgPathFromStroke(stroke) {
@@ -70,84 +63,84 @@ function getSvgPathFromStroke(stroke) {
   return d.join(' ')
 }
 // Scatter colorful shapes across the space
-var shapeDefs = [
-  {
-    type: 'rect',
-    x: 80,
-    y: 60,
-    width: 120,
-    height: 80,
-    fill: '#FF6B6B',
-    rotation: 5,
-  },
-  { type: 'circle', x: 350, y: 120, radius: 50, fill: '#4ECDC4' },
-  {
-    type: 'rect',
-    x: 600,
-    y: -80,
-    width: 90,
-    height: 90,
-    fill: '#45B7D1',
-    rotation: -10,
-  },
-  {
-    type: 'star',
-    x: -150,
-    y: 250,
-    numPoints: 5,
-    innerRadius: 20,
-    outerRadius: 45,
-    fill: '#FFE66D',
-  },
-  { type: 'circle', x: -400, y: -200, radius: 65, fill: '#DDA0DD' },
-  {
-    type: 'rect',
-    x: 200,
-    y: -350,
-    width: 140,
-    height: 60,
-    fill: '#98D8C8',
-    rotation: 15,
-  },
-  {
-    type: 'star',
-    x: 500,
-    y: 300,
-    numPoints: 6,
-    innerRadius: 25,
-    outerRadius: 55,
-    fill: '#F7DC6F',
-  },
-  { type: 'circle', x: -300, y: 450, radius: 40, fill: '#82E0AA' },
-  {
-    type: 'rect',
-    x: -550,
-    y: 100,
-    width: 100,
-    height: 100,
-    fill: '#F1948A',
-    rotation: -20,
-  },
-  {
-    type: 'star',
-    x: 750,
-    y: -250,
-    numPoints: 5,
-    innerRadius: 30,
-    outerRadius: 60,
-    fill: '#AED6F1',
-  },
-  { type: 'circle', x: 100, y: 550, radius: 55, fill: '#D2B4DE' },
-  {
-    type: 'rect',
-    x: -100,
-    y: -500,
-    width: 110,
-    height: 70,
-    fill: '#A3E4D7',
-    rotation: 8,
-  },
-]
+// var shapeDefs = [
+//   {
+//     type: 'rect',
+//     x: 80,
+//     y: 60,
+//     width: 120,
+//     height: 80,
+//     fill: '#FF6B6B',
+//     rotation: 5,
+//   },
+//   { type: 'circle', x: 350, y: 120, radius: 50, fill: '#4ECDC4' },
+//   {
+//     type: 'rect',
+//     x: 600,
+//     y: -80,
+//     width: 90,
+//     height: 90,
+//     fill: '#45B7D1',
+//     rotation: -10,
+//   },
+//   {
+//     type: 'star',
+//     x: -150,
+//     y: 250,
+//     numPoints: 5,
+//     innerRadius: 20,
+//     outerRadius: 45,
+//     fill: '#FFE66D',
+//   },
+//   { type: 'circle', x: -400, y: -200, radius: 65, fill: '#DDA0DD' },
+//   {
+//     type: 'rect',
+//     x: 200,
+//     y: -350,
+//     width: 140,
+//     height: 60,
+//     fill: '#98D8C8',
+//     rotation: 15,
+//   },
+//   {
+//     type: 'star',
+//     x: 500,
+//     y: 300,
+//     numPoints: 6,
+//     innerRadius: 25,
+//     outerRadius: 55,
+//     fill: '#F7DC6F',
+//   },
+//   { type: 'circle', x: -300, y: 450, radius: 40, fill: '#82E0AA' },
+//   {
+//     type: 'rect',
+//     x: -550,
+//     y: 100,
+//     width: 100,
+//     height: 100,
+//     fill: '#F1948A',
+//     rotation: -20,
+//   },
+//   {
+//     type: 'star',
+//     x: 750,
+//     y: -250,
+//     numPoints: 5,
+//     innerRadius: 30,
+//     outerRadius: 60,
+//     fill: '#AED6F1',
+//   },
+//   { type: 'circle', x: 100, y: 550, radius: 55, fill: '#D2B4DE' },
+//   {
+//     type: 'rect',
+//     x: -100,
+//     y: -500,
+//     width: 110,
+//     height: 70,
+//     fill: '#A3E4D7',
+//     rotation: 8,
+//   },
+// ]
 
 // shapeDefs.forEach(function (d) {
 //   var shape

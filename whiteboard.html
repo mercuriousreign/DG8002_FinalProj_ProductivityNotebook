@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title></title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://unpkg.com/konva@10/konva.min.js"></script>
+    <script type="module">
+      import { getStroke } from 'https://cdn.jsdelivr.net/npm/perfect-freehand@1.2.3/+esm'
+      window.getStroke = getStroke
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <div class="flex flex-row justify-around absolute">
+      <div id="filename" class="title text-3xl z-10">Filename</div>
+      <div id="log" class="text-3xl ms-9 z-10">FilenameEEE</div>
+    </div>
+
+    <div class="btns flex flex-col absolute top-20 left-0 z-10">
+      <button
+        id="rect"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick=""
+      >
+        ✏️
+      </button>
+      <button
+        id="rect"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick="drawing()"
+      >
+        🖌️
+      </button>
+      <button
+        id="recting"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick="exportPng()"
+      >
+        💾
+      </button>
+      <button
+        id="rectingnot"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick="addtext()"
+      >
+        T
+      </button>
+      <button
+        id="rectingnot"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick="addRect()"
+      >
+        ⏹️
+      </button>
+      <button
+        id="rectingnot"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick="addCircle()"
+      >
+        ⭕
+      </button>
+      <button
+        id="rectingnot"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick="addIMG()"
+      >
+        🖼️
+      </button>
+      <button
+        id="rectingnot"
+        class="rounded-sm outline-1 bg-linear-to-b from-cyan-500 to-blue-500 py-1 px-2 my-1 mx-1"
+        onclick="goback()"
+      >
+        🔙
+      </button>
+    </div>
+    <div id="container"></div>
+  </body>
+</html>
