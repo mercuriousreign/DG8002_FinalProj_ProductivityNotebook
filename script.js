@@ -2,13 +2,15 @@ var width = window.innerWidth
 var height = window.innerHeight
 let isDrawing = false
 
-let logging = document.getElementById('log')
+let mode = 'nothing'
 
+let logging = document.getElementById('log')
+logging.innerText = isDrawing
 var stage = new Konva.Stage({
   container: 'container',
   width: width,
   height: height,
-  draggable: false,
+  draggable: true,
 })
 
 var layer = new Konva.Layer()
@@ -30,7 +32,20 @@ for (var x = -gridRange; x <= gridRange; x += gridSpacing) {
     )
   }
 }
-
+function getSvgPathFromStroke(stroke) {
+  if (!stroke.length) return ''
+  if (!isDrawing) return
+  const d = stroke.reduce(
+    (acc, [x0, y0], i, arr) => {
+      const [x1, y1] = arr[(i + 1) % arr.length]
+      acc.push(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2)
+      return acc
+    },
+    ['M', ...stroke[0], 'Q'],
+  )
+  d.push('Z')
+  return d.join(' ')
+}
 // Scatter colorful shapes across the space
 var shapeDefs = [
   {
@@ -111,49 +126,49 @@ var shapeDefs = [
   },
 ]
 
-shapeDefs.forEach(function (d) {
-  var shape
-  if (d.type === 'rect') {
-    shape = new Konva.Rect({
-      x: d.x,
-      y: d.y,
-      width: d.width,
-      height: d.height,
-      fill: d.fill,
-      cornerRadius: 8,
-      rotation: d.rotation || 0,
-      draggable: true,
-      shadowColor: 'rgba(0,0,0,0.15)',
-      shadowBlur: 10,
-      shadowOffsetY: 4,
-    })
-  } else if (d.type === 'circle') {
-    shape = new Konva.Circle({
-      x: d.x,
-      y: d.y,
-      radius: d.radius,
-      fill: d.fill,
-      draggable: true,
-      shadowColor: 'rgba(0,0,0,0.15)',
-      shadowBlur: 10,
-      shadowOffsetY: 4,
-    })
-  } else {
-    shape = new Konva.Star({
-      x: d.x,
-      y: d.y,
-      numPoints: d.numPoints,
-      innerRadius: d.innerRadius,
-      outerRadius: d.outerRadius,
-      fill: d.fill,
-      draggable: true,
-      shadowColor: 'rgba(0,0,0,0.15)',
-      shadowBlur: 10,
-      shadowOffsetY: 4,
-    })
-  }
-  layer.add(shape)
-})
+// shapeDefs.forEach(function (d) {
+//   var shape
+//   if (d.type === 'rect') {
+//     shape = new Konva.Rect({
+//       x: d.x,
+//       y: d.y,
+//       width: d.width,
+//       height: d.height,
+//       fill: d.fill,
+//       cornerRadius: 8,
+//       rotation: d.rotation || 0,
+//       draggable: true,
+//       shadowColor: 'rgba(0,0,0,0.15)',
+//       shadowBlur: 10,
+//       shadowOffsetY: 4,
+//     })
+//   } else if (d.type === 'circle') {
+//     shape = new Konva.Circle({
+//       x: d.x,
+//       y: d.y,
+//       radius: d.radius,
+//       fill: d.fill,
+//       draggable: true,
+//       shadowColor: 'rgba(0,0,0,0.15)',
+//       shadowBlur: 10,
+//       shadowOffsetY: 4,
+//     })
+//   } else {
+//     shape = new Konva.Star({
+//       x: d.x,
+//       y: d.y,
+//       numPoints: d.numPoints,
+//       innerRadius: d.innerRadius,
+//       outerRadius: d.outerRadius,
+//       fill: d.fill,
+//       draggable: true,
+//       shadowColor: 'rgba(0,0,0,0.15)',
+//       shadowBlur: 10,
+//       shadowOffsetY: 4,
+//     })
+//   }
+//   layer.add(shape)
+// })
 
 // Zoom relative to pointer
 var scaleBy = 1.05
@@ -181,6 +196,7 @@ stage.on('wheel', function (e) {
 
 function drawing() {
   isDrawing = !isDrawing
+  stage.draggable(!isDrawing)
   console.log(isDrawing)
   logging.innerText = isDrawing
 }
@@ -321,41 +337,90 @@ function addtext() {
 //   updateStroke()
 // })
 
+//////////////////this is great
+// stage.on('mousedown', function (e) {
+//   // isDrawing = true
+//   if (!isDrawing) {
+//     return
+//   }
+//   const pos = stage.getPointerPosition()
+//   lastLine = new Konva.Line({
+//     stroke: 'blue',
+//     strokeWidth: 5,
+//     globalCompositeOperation: true,
+//     // round cap for smoother lines
+//     lineCap: 'round',
+//     lineJoin: 'round',
+//     // add point twice, so we have some drawings even on a simple click
+//     points: [pos.x, pos.y, pos.x, pos.y],
+//   })
+//   layer.add(lastLine)
+// })
 
+// stage.on('mouseup', function () {
+//   isDrawing = false
+// })
 
-stage.on('mousedown touchstart', function (e) {
-  isDrawing = true;
-  const pos = stage.getPointerPosition();
-  lastLine = new Konva.Line({
-    stroke: '#df4b26',
-    strokeWidth: 5,
-    globalCompositeOperation: true,
-    // round cap for smoother lines
-    lineCap: 'round',
-    lineJoin: 'round',
-    // add point twice, so we have some drawings even on a simple click
-    points: [pos.x, pos.y, pos.x, pos.y],
-  });
-  layer.add(lastLine);
-});
+// // and core function - drawing
+// stage.on('mousemove', function (e) {
+//   if (!isDrawing) {
+//     return
+//   }
 
-stage.on('mouseup touchend', function () {
-  isDrawing = false;
-});
+//   // prevent scrolling on touch devices
+//   e.evt.preventDefault()
 
-// and core function - drawing
-stage.on('mousemove touchmove', function (e) {
-  if (!isDrawing) {
-    return;
+//   const pos = stage.getPointerPosition()
+//   const newPoints = lastLine.points().concat([pos.x, pos.y])
+//   lastLine.points(newPoints)
+// })
+////great ends here
+
+let currentPoints = []
+let currentPath = null
+
+// Stroke styling options
+const strokeOptions = {
+  size: 8,
+  thinning: 0.5,
+  smoothing: 0.5,
+  streamline: 0.5,
+  simulatePressure: true, // Set to false if using a real stylus/Apple Pencil
+}
+
+stage.on('pointerdown', (e) => {
+  isDrawing = true
+  const pos = stage.getPointerPosition()
+  // Capture [x, y, pressure]
+  currentPoints = [[pos.x, pos.y, e.evt.pressure || 0.5]]
+
+  currentPath = new Konva.Path({
+    fill: '#1a1a1a',
+    data: '',
+  })
+  layer.add(currentPath)
+})
+
+stage.on('pointermove', (e) => {
+  if (!isDrawing) return
+
+  const pos = stage.getPointerPosition()
+  currentPoints.push([pos.x, pos.y, e.evt.pressure || 0.5])
+
+  // Generate smooth outline and update Konva.Path
+  const outlinePoints = getStroke(currentPoints, strokeOptions)
+  const pathData = getSvgPathFromStroke(outlinePoints)
+  currentPath.data(pathData)
+})
+
+stage.on('pointerup', () => {
+  isDrawing = false
+  currentPoints = []
+  // Optional: Cache the finished path as a bitmap for massive performance gains
+  if (currentPath) {
+    currentPath.cache()
   }
-
-  // prevent scrolling on touch devices
-  e.evt.preventDefault();
-
-  const pos = stage.getPointerPosition();
-  const newPoints = lastLine.points().concat([pos.x, pos.y]);
-  lastLine.points(newPoints);
-});
+})
 
 ///From konvas
 
