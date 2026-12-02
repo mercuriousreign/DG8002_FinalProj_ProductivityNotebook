@@ -1,12 +1,14 @@
 var width = window.innerWidth
 var height = window.innerHeight
-isDrawing = false
+let isDrawing = false
+
+let logging = document.getElementById('log')
 
 var stage = new Konva.Stage({
   container: 'container',
   width: width,
   height: height,
-  draggable: true,
+  draggable: false,
 })
 
 var layer = new Konva.Layer()
@@ -178,7 +180,9 @@ stage.on('wheel', function (e) {
 })
 
 function drawing() {
-  console.log('wieeeee')
+  isDrawing = !isDrawing
+  console.log(isDrawing)
+  logging.innerText = isDrawing
 }
 
 function addtext() {
@@ -305,15 +309,71 @@ function addtext() {
   })
 }
 
-stage.on('pointermove', (e) => {
-  if (!isDrawing) return
+// stage.on('pointermove', (e) => {
+//   if (!isDrawing) return
+//   e.evt.preventDefault()
 
+//   const pos = stage.getPointerPosition()
+//   // Default to 0.5 for standard mouse inputs where pressure is 0 or 0.5
+//   const pressure = e.evt.pointerType === 'mouse' ? 0.5 : e.evt.pressure
+
+//   currentPoints.push([pos.x, pos.y, pressure])
+//   updateStroke()
+// })
+
+///From konvas
+const context = canvas.getContext('2d')
+context.strokeStyle = '#df4b26'
+context.lineJoin = 'round'
+context.lineWidth = 5
+
+let isPaint = false
+let lastPointerPosition
+let mode = 'brush'
+
+// now we need to bind some events
+// we need to start drawing on mousedown
+// and stop drawing on mouseup
+image.on('mousedown touchstart', function () {
+  isPaint = true
+  lastPointerPosition = stage.getPointerPosition()
+})
+
+stage.on('mouseup touchend', function () {
+  isPaint = false
+})
+
+// and core function - drawing
+stage.on('mousemove touchmove', function () {
+  if (!isDrawing) {
+    return
+  }
+
+  if (mode === 'brush') {
+    context.globalCompositeOperation = 'source-over'
+  }
+  if (mode === 'eraser') {
+    context.globalCompositeOperation = 'destination-out'
+  }
+  context.beginPath()
+
+  const localPos = {
+    x: lastPointerPosition.x - image.x(),
+    y: lastPointerPosition.y - image.y(),
+  }
+  context.moveTo(localPos.x, localPos.y)
   const pos = stage.getPointerPosition()
-  // Default to 0.5 for standard mouse inputs where pressure is 0 or 0.5
-  const pressure = e.evt.pointerType === 'mouse' ? 0.5 : e.evt.pressure
+  const newLocalPos = {
+    x: pos.x - image.x(),
+    y: pos.y - image.y(),
+  }
+  context.lineTo(newLocalPos.x, newLocalPos.y)
+  context.closePath()
+  context.stroke()
 
-  currentPoints.push([pos.x, pos.y, pressure])
-  updateStroke()
+  lastPointerPosition = pos
+  // redraw manually
+  layer.batchDraw()
 })
 
 function exportPng() {
@@ -362,6 +422,47 @@ function addIMG() {
   }
   console.log('wiee')
   input.click()
+}
+
+function addRect() {
+  // shape = new Konva.Rect({
+  //   x: d.x,
+  //   y: d.y,
+  //   width: d.width,
+  //   height: d.height,
+  //   fill: d.fill,
+  //   cornerRadius: 8,
+  //   rotation: d.rotation || 0,
+  //   draggable: true,
+  //   shadowColor: 'rgba(0,0,0,0.15)',
+  //   shadowBlur: 10,
+  //   shadowOffsetY: 4,
+  // })
+
+  const Rect = new Konva.Rect({
+    x: stage.width() / 2,
+    y: stage.height() / 2,
+    draggable: true,
+    fill: 'none',
+    stroke: 'black',
+    strokeWidth: 4,
+  })
+
+  layer.add(Rect)
+}
+
+function addCircle() {
+  const circle = new Konva.Circle({
+    x: stage.width() / 2,
+    y: stage.height() / 2,
+    draggable: true,
+    radius: 70,
+    fill: 'red',
+    stroke: 'black',
+    strokeWidth: 4,
+  })
+
+  layer.add(circle)
 }
 
 document.addEventListener('resize', () => {
