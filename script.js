@@ -389,7 +389,8 @@ const strokeOptions = {
 }
 
 stage.on('pointerdown', (e) => {
-  isDrawing = true
+  if (!isDrawing) return
+  stage.draggable = false
   const pos = stage.getPointerPosition()
   // Capture [x, y, pressure]
   currentPoints = [[pos.x, pos.y, e.evt.pressure || 0.5]]
