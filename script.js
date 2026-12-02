@@ -6,6 +6,17 @@ let mode = 'nothing'
 
 let logging = document.getElementById('log')
 logging.innerText = isDrawing
+
+
+window.addEventListener('DOMContentLoaded', () => {
+
+  if (sessionStorage.getItem("project")){
+    let data = sessionStorage.getItem("project")
+    var stage = JSON.parse(data)
+
+  }
+  else{
+
 var stage = new Konva.Stage({
   container: 'container',
   width: width,
@@ -31,7 +42,19 @@ for (var x = -gridRange; x <= gridRange; x += gridSpacing) {
       }),
     )
   }
+}}
+
+})
+
+
+
+
+
+function goback(){
+  sessionStorage.removeItem("project")
+  window.location.href ="gallery.html"
 }
+
 function getSvgPathFromStroke(stroke) {
   if (!stroke.length) return ''
   if (!isDrawing) return

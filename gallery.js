@@ -26,6 +26,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const item = document.createElement("div")
     const itemname = document.createElement("div")
     const itemicon = document.createElement("div")
+    const itemstorage = document.createElement("a")
     itemicon.className = "bg-[url(icons/clipart-0061%204.svg)] w-20 h-20 bg-contain bg-no-repeat"
     itemname.className = "text-xl"
     itemname.innerText = file.name
@@ -33,7 +34,12 @@ window.addEventListener('DOMContentLoaded', () => {
     item.className="item flex-col justify-items-center hover:scale-105 transition-all"
     item.appendChild(itemicon)
     item.appendChild(itemname)
+    item.addEventListener("click",()=>{
+      sessionStorage.setItem("project", JSON.stringify(file.content));
+      window.location.href = 'index.html'
+    })
     gallery.appendChild(item)
+
   
   })
 
