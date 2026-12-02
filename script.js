@@ -321,60 +321,97 @@ function addtext() {
 //   updateStroke()
 // })
 
-///From konvas
-const context = canvas.getContext('2d')
-context.strokeStyle = '#df4b26'
-context.lineJoin = 'round'
-context.lineWidth = 5
 
-let isPaint = false
-let lastPointerPosition
-let mode = 'brush'
 
-// now we need to bind some events
-// we need to start drawing on mousedown
-// and stop drawing on mouseup
-image.on('mousedown touchstart', function () {
-  isPaint = true
-  lastPointerPosition = stage.getPointerPosition()
-})
+stage.on('mousedown touchstart', function (e) {
+  isDrawing = true;
+  const pos = stage.getPointerPosition();
+  lastLine = new Konva.Line({
+    stroke: '#df4b26',
+    strokeWidth: 5,
+    globalCompositeOperation: true,
+    // round cap for smoother lines
+    lineCap: 'round',
+    lineJoin: 'round',
+    // add point twice, so we have some drawings even on a simple click
+    points: [pos.x, pos.y, pos.x, pos.y],
+  });
+  layer.add(lastLine);
+});
 
 stage.on('mouseup touchend', function () {
-  isPaint = false
-})
+  isDrawing = false;
+});
 
 // and core function - drawing
-stage.on('mousemove touchmove', function () {
+stage.on('mousemove touchmove', function (e) {
   if (!isDrawing) {
-    return
+    return;
   }
 
-  if (mode === 'brush') {
-    context.globalCompositeOperation = 'source-over'
-  }
-  if (mode === 'eraser') {
-    context.globalCompositeOperation = 'destination-out'
-  }
-  context.beginPath()
+  // prevent scrolling on touch devices
+  e.evt.preventDefault();
 
-  const localPos = {
-    x: lastPointerPosition.x - image.x(),
-    y: lastPointerPosition.y - image.y(),
-  }
-  context.moveTo(localPos.x, localPos.y)
-  const pos = stage.getPointerPosition()
-  const newLocalPos = {
-    x: pos.x - image.x(),
-    y: pos.y - image.y(),
-  }
-  context.lineTo(newLocalPos.x, newLocalPos.y)
-  context.closePath()
-  context.stroke()
+  const pos = stage.getPointerPosition();
+  const newPoints = lastLine.points().concat([pos.x, pos.y]);
+  lastLine.points(newPoints);
+});
 
-  lastPointerPosition = pos
-  // redraw manually
-  layer.batchDraw()
-})
+///From konvas
+
+// const context = canvas.getContext('2d')
+// context.strokeStyle = '#df4b26'
+// context.lineJoin = 'round'
+// context.lineWidth = 5
+
+// let isPaint = false
+// let lastPointerPosition
+// let mode = 'brush'
+
+// // now we need to bind some events
+// // we need to start drawing on mousedown
+// // and stop drawing on mouseup
+// image.on('mousedown touchstart', function () {
+//   isPaint = true
+//   lastPointerPosition = stage.getPointerPosition()
+// })
+
+// stage.on('mouseup touchend', function () {
+//   isPaint = false
+// })
+
+// // and core function - drawing
+// stage.on('mousemove touchmove', function () {
+//   if (!isDrawing) {
+//     return
+//   }
+
+//   if (mode === 'brush') {
+//     context.globalCompositeOperation = 'source-over'
+//   }
+//   if (mode === 'eraser') {
+//     context.globalCompositeOperation = 'destination-out'
+//   }
+//   context.beginPath()
+
+//   const localPos = {
+//     x: lastPointerPosition.x - image.x(),
+//     y: lastPointerPosition.y - image.y(),
+//   }
+//   context.moveTo(localPos.x, localPos.y)
+//   const pos = stage.getPointerPosition()
+//   const newLocalPos = {
+//     x: pos.x - image.x(),
+//     y: pos.y - image.y(),
+//   }
+//   context.lineTo(newLocalPos.x, newLocalPos.y)
+//   context.closePath()
+//   context.stroke()
+
+//   lastPointerPosition = pos
+//   // redraw manually
+//   layer.batchDraw()
+// })
 
 function exportPng() {
   // const stage = stageRef.current
