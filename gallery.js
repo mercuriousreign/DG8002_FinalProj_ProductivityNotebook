@@ -1,20 +1,24 @@
 // gallery.js
 
 window.addEventListener('DOMContentLoaded', () => {
-  const rawUser = sessionStorage.getItem('currentUser')
-  const gallery = document.getElementById('showcase')
-  document.getElementById('createnew').addEventListener('click', () => {
-    window.location.href = 'whiteboard.html'
-  })
-  // Protect the route: kick them back to login if no data is found
-  if (!rawUser) {
+  const user = getCurrentUser()
+  if (!user) {
     window.location.href = 'login.html'
     return
   }
-
-  // Parse the JSON string back into a JavaScript object
-  const user = JSON.parse(rawUser)
-  console.log(user)
+  const gallery = document.getElementById('showcase')
+  document.getElementById('createnew').addEventListener('click', () => {
+    const name = prompt('Notebook name?')
+    if (!name) return
+    const users = getUsers()
+    const me = users.find((u) => u.id === user.id)
+    const newFile = { id: Date.now(), name, content: null, updatedAt: null }
+    me.files.push(newFile)
+    saveUsers(users)
+    sessionStorage.setItem('projectId', newFile.id)
+    window.location.href = 'whiteboard.html'
+  })
+  // Protect the route: kick them back to login if no data is found
 
   // Display the user's info on the gallery page
   document.getElementById('profileview').textContent =
@@ -34,8 +38,7 @@ window.addEventListener('DOMContentLoaded', () => {
     item.appendChild(itemicon)
     item.appendChild(itemname)
     item.addEventListener('click', () => {
-      sessionStorage.setItem('project', JSON.stringify(file.content))
-      sessionStorage.setItem('projectname', JSON.stringify(file.name))
+      sessionStorage.setItem('projectId', file.id)
       window.location.href = 'whiteboard.html'
     })
     gallery.appendChild(item)
@@ -44,5 +47,5 @@ window.addEventListener('DOMContentLoaded', () => {
 
 function logout() {
   sessionStorage.clear()
-  window.location.href('login.html')
+  window.location.href = 'login.html'
 }

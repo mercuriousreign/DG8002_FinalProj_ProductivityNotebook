@@ -2,10 +2,7 @@ const form = document.getElementById('form')
 const username = document.getElementById('username')
 const pass = document.getElementById('password')
 
-const data = [
-  { id: 1, username: 'admin', pass: 'pass', files: [{ name: "nothing",content:null },{ name: "k",content:null }]},
-  { id: 2, username: 'notadmin', pass: 'pass', files: [] },
-]
+const data = getUsers()
 
 form.addEventListener('submit', (event) => {
   event.preventDefault()
@@ -18,6 +15,7 @@ form.addEventListener('submit', (event) => {
   if (inputname === '') {
     console.log('cant be blank')
     username.value = 'Cant be blank'
+    return
   }
 
   if (clickedButton.name === 'login') {
@@ -26,7 +24,7 @@ form.addEventListener('submit', (event) => {
       console.log(userdata)
       if (userdata.pass === inputpass) {
         console.log('stuffs')
-        sessionStorage.setItem('currentUser', JSON.stringify(userdata))
+        sessionStorage.setItem('currentUserId', userdata.id)
         window.location.href = 'gallery.html'
       }
     } catch (error) {
@@ -47,16 +45,14 @@ form.addEventListener('submit', (event) => {
           id: nextId,
           username: inputname,
           pass: inputpass,
-          files: { file1: {} },
+          files: [],
         })
-        sessionStorage.setItem(
-          'currentUser',
-          JSON.stringify(data[data.length - 1]),
-        )
+        saveUsers(data)
+        sessionStorage.setItem('currentUserId', nextId)
         window.location.href = 'gallery.html'
       }
     } catch (error) {
-      console.log('user not found')
+      console.log(error)
     }
   }
 })

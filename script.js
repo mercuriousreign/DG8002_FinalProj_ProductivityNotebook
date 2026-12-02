@@ -8,42 +8,72 @@ let logging = document.getElementById('log')
 
 logging.innerText = isDrawing
 
-if (sessionStorage.getItem('project')) {
-  let data = sessionStorage.getItem('project')
-  var stage = JSON.parse(data)
-  var file = sessionStorage.getItem('projectname')
-  const filename = document.getElementById(filename)
-  filename.innerText = file
-} else {
-  var stage = new Konva.Stage({
-    container: 'container',
-    width: width,
-    height: height,
-    draggable: true,
-  })
+var layer = new Konva.Layer()
 
-  var layer = new Konva.Layer()
-  stage.add(layer)
+// if (sessionStorage.getItem('project')) {
+//   let data = sessionStorage.getItem('project')
+//   var stage = JSON.parse(data)
+//   var file = sessionStorage.getItem('projectname')
+//   const filename = document.getElementById(filename)
+//   filename.innerText = file
+// } else {
+//   var stage = new Konva.Stage({
+//     container: 'container',
+//     width: width,
+//     height: height,
+//     draggable: true,
+//   })
 
-  // Generate grid of dots
-  var gridSpacing = 40
-  var gridRange = 2000
-  for (var x = -gridRange; x <= gridRange; x += gridSpacing) {
-    for (var y = -gridRange; y <= gridRange; y += gridSpacing) {
-      layer.add(
-        new Konva.Circle({
-          x: x,
-          y: y,
-          radius: 1,
-          fill: '#ccc',
-          listening: false,
-        }),
-      )
-    }
+//   stage.add(layer)
+
+//   // Generate grid of dots
+//   var gridSpacing = 40
+//   var gridRange = 2000
+//   for (var x = -gridRange; x <= gridRange; x += gridSpacing) {
+//     for (var y = -gridRange; y <= gridRange; y += gridSpacing) {
+//       layer.add(
+//         new Konva.Circle({
+//           x: x,
+//           y: y,
+//           radius: 1,
+//           fill: '#ccc',
+//           listening: false,
+//         }),
+//       )
+//     }
+//   }
+// }
+const file = getCurrentFile()
+if (!file) window.location.href = 'gallery.html'
+document.getElementById('filename').innerText = file.name
+var stage = new Konva.Stage({
+  container: 'container',
+  width: width,
+  height: height,
+  draggable: true,
+})
+const gridLayer = new Konva.Layer({ listening: false })
+stage.add(gridLayer)
+var gridSpacing = 40
+var gridRange = 2000
+for (var x = -gridRange; x <= gridRange; x += gridSpacing) {
+  for (var y = -gridRange; y <= gridRange; y += gridSpacing) {
+    gridLayer.add(
+      new Konva.Circle({
+        x: x,
+        y: y,
+        radius: 1,
+        fill: '#ccc',
+        listening: false,
+      }),
+    )
   }
 }
+var layer = file.content ? Konva.Node.create(file.content) : new Konva.Layer()
+stage.add(layer)
 
 function goback() {
+  saveProject()
   sessionStorage.removeItem('project')
   window.location.href = 'gallery.html'
 }
@@ -439,62 +469,6 @@ stage.on('pointerup', () => {
   }
 })
 
-///From konvas
-
-// const context = canvas.getContext('2d')
-// context.strokeStyle = '#df4b26'
-// context.lineJoin = 'round'
-// context.lineWidth = 5
-
-// let isPaint = false
-// let lastPointerPosition
-// let mode = 'brush'
-
-// // now we need to bind some events
-// // we need to start drawing on mousedown
-// // and stop drawing on mouseup
-// image.on('mousedown touchstart', function () {
-//   isPaint = true
-//   lastPointerPosition = stage.getPointerPosition()
-// })
-
-// stage.on('mouseup touchend', function () {
-//   isPaint = false
-// })
-
-// // and core function - drawing
-// stage.on('mousemove touchmove', function () {
-//   if (!isDrawing) {
-//     return
-//   }
-
-//   if (mode === 'brush') {
-//     context.globalCompositeOperation = 'source-over'
-//   }
-//   if (mode === 'eraser') {
-//     context.globalCompositeOperation = 'destination-out'
-//   }
-//   context.beginPath()
-
-//   const localPos = {
-//     x: lastPointerPosition.x - image.x(),
-//     y: lastPointerPosition.y - image.y(),
-//   }
-//   context.moveTo(localPos.x, localPos.y)
-//   const pos = stage.getPointerPosition()
-//   const newLocalPos = {
-//     x: pos.x - image.x(),
-//     y: pos.y - image.y(),
-//   }
-//   context.lineTo(newLocalPos.x, newLocalPos.y)
-//   context.closePath()
-//   context.stroke()
-
-//   lastPointerPosition = pos
-//   // redraw manually
-//   layer.batchDraw()
-// })
-
 function exportPng() {
   // const stage = stageRef.current
   // const transformers = stage.find('Transformer')
@@ -561,13 +535,24 @@ function addRect() {
   const Rect = new Konva.Rect({
     x: stage.width() / 2,
     y: stage.height() / 2,
+    width: 120,
+    height: 80,
     draggable: true,
     fill: 'none',
     stroke: 'black',
     strokeWidth: 4,
   })
 
+  const tr = new Konva.Transformer({
+    nodes: [Rect],
+    // enabledAnchors: ['middle-left', 'middle-right'],
+    boundBoxFunc: function (oldBox, newBox) {
+      newBox.width = Math.max(30, newBox.width)
+      return newBox
+    },
+  })
   layer.add(Rect)
+  layer.add(tr)
 }
 
 function addCircle() {
@@ -581,10 +566,42 @@ function addCircle() {
     strokeWidth: 4,
   })
 
+  const tr = new Konva.Transformer({
+    nodes: [circle],
+    // enabledAnchors: ['middle-left', 'middle-right'],
+    boundBoxFunc: function (oldBox, newBox) {
+      newBox.width = Math.max(30, newBox.width)
+      return newBox
+    },
+  })
+
+  // circle.on('transform', function () {
+  //   textNode.setAttrs({
+  //     width: textNode.width() * textNode.scaleX(),
+  //     scaleX: 1,
+  //   })
+  // })
+
   layer.add(circle)
+  layer.add(tr)
+}
+
+// function saveProject() {
+//   const copy = layer.clone()
+//   copy.find('Transformer').forEach((t) => t.destroy())
+//   updateCurrentFile({ content: copy.toJSON() })
+//   copy.destroy()
+// }
+
+function saveProject() {
+  const copy = layer.clone()
+  copy.find('Transformer').forEach((t) => t.destroy())
+  updateCurrentFile({ content: copy.toJSON() })
+  copy.destroy()
 }
 
 document.addEventListener('resize', () => {
   stage.width = innerWidth
   stage.height = innerHeight
 })
+window.addEventListener('beforeunload', saveProject)
