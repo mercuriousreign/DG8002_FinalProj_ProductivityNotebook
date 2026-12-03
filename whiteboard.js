@@ -513,25 +513,11 @@ function addIMG() {
 
     img.src = objectUrl
   }
-  console.log('wiee')
+
   input.click()
 }
 
 function addRect() {
-  // shape = new Konva.Rect({
-  //   x: d.x,
-  //   y: d.y,
-  //   width: d.width,
-  //   height: d.height,
-  //   fill: d.fill,
-  //   cornerRadius: 8,
-  //   rotation: d.rotation || 0,
-  //   draggable: true,
-  //   shadowColor: 'rgba(0,0,0,0.15)',
-  //   shadowBlur: 10,
-  //   shadowOffsetY: 4,
-  // })
-
   const Rect = new Konva.Rect({
     x: stage.width() / 2,
     y: stage.height() / 2,
