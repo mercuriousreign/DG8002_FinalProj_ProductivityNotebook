@@ -1,12 +1,13 @@
 var width = window.innerWidth
 var height = window.innerHeight
-let isDrawing = false
+let brushOn = false
+let stroking = false
 
 let mode = 'nothing'
 
 let logging = document.getElementById('log')
 
-logging.innerText = isDrawing
+logging.innerText = brushOn
 
 var layer = new Konva.Layer()
 
@@ -80,7 +81,6 @@ function goback() {
 
 function getSvgPathFromStroke(stroke) {
   if (!stroke.length) return ''
-  if (!isDrawing) return
   const d = stroke.reduce(
     (acc, [x0, y0], i, arr) => {
       const [x1, y1] = arr[(i + 1) % arr.length]
@@ -92,6 +92,8 @@ function getSvgPathFromStroke(stroke) {
   d.push('Z')
   return d.join(' ')
 }
+
+
 // Scatter colorful shapes across the space
 // var shapeDefs = [
 //   {
@@ -240,16 +242,11 @@ stage.on('wheel', function (e) {
   stage.position(newPos)
 })
 
-function drawing() {
-  isDrawing = !isDrawing
-  stage.draggable(!isDrawing)
-  console.log(isDrawing)
-  logging.innerText = isDrawing
-}
+
 
 function addtext() {
   const textNode = new Konva.Text({
-    text: 'Some text here',
+    text: 'Enter here',
     x: 50,
     y: 80,
     fontSize: 20,
@@ -371,76 +368,37 @@ function addtext() {
   })
 }
 
-// stage.on('pointermove', (e) => {
-//   if (!isDrawing) return
-//   e.evt.preventDefault()
+function drawing() {
+  brushOn = !brushOn
+  stroking = false
+  stage.draggable(!brushOn)
+  layer.listening(!brushOn)
+  logging.innerText = brushOn
+}
 
-//   const pos = stage.getPointerPosition()
-//   // Default to 0.5 for standard mouse inputs where pressure is 0 or 0.5
-//   const pressure = e.evt.pointerType === 'mouse' ? 0.5 : e.evt.pressure
-
-//   currentPoints.push([pos.x, pos.y, pressure])
-//   updateStroke()
-// })
-
-//////////////////this is great
-// stage.on('mousedown', function (e) {
-//   // isDrawing = true
-//   if (!isDrawing) {
-//     return
-//   }
-//   const pos = stage.getPointerPosition()
-//   lastLine = new Konva.Line({
-//     stroke: 'blue',
-//     strokeWidth: 5,
-//     globalCompositeOperation: true,
-//     // round cap for smoother lines
-//     lineCap: 'round',
-//     lineJoin: 'round',
-//     // add point twice, so we have some drawings even on a simple click
-//     points: [pos.x, pos.y, pos.x, pos.y],
-//   })
-//   layer.add(lastLine)
-// })
-
-// stage.on('mouseup', function () {
-//   isDrawing = false
-// })
-
-// // and core function - drawing
-// stage.on('mousemove', function (e) {
-//   if (!isDrawing) {
-//     return
-//   }
-
-//   // prevent scrolling on touch devices
-//   e.evt.preventDefault()
-
-//   const pos = stage.getPointerPosition()
-//   const newPoints = lastLine.points().concat([pos.x, pos.y])
-//   lastLine.points(newPoints)
-// })
-////great ends here
+function getLayerPoint() {
+  const pos = stage.getPointerPosition()
+  if (!pos) return null
+  return layer.getAbsoluteTransform().copy().invert().point(pos)
+}
 
 let currentPoints = []
 let currentPath = null
 
-// Stroke styling options
 const strokeOptions = {
   size: 8,
   thinning: 0.5,
   smoothing: 0.5,
   streamline: 0.5,
-  simulatePressure: true, // Set to false if using a real stylus/Apple Pencil
+  simulatePressure: true,
 }
 
 stage.on('pointerdown', (e) => {
-  if (!isDrawing) return
-  stage.draggable = false
-  const pos = stage.getPointerPosition()
-  // Capture [x, y, pressure]
+  if (!brushOn) return
+  const pos = getLayerPoint()
+  if (!pos) return
+  stroking = true
   currentPoints = [[pos.x, pos.y, e.evt.pressure || 0.5]]
-
   currentPath = new Konva.Path({
     fill: '#1a1a1a',
     data: '',
@@ -449,25 +407,26 @@ stage.on('pointerdown', (e) => {
 })
 
 stage.on('pointermove', (e) => {
-  if (!isDrawing) return
-
-  const pos = stage.getPointerPosition()
+  if (!stroking || !currentPath) return
+  e.evt.preventDefault()
+  const pos = getLayerPoint()
+  if (!pos) return
   currentPoints.push([pos.x, pos.y, e.evt.pressure || 0.5])
-
-  // Generate smooth outline and update Konva.Path
   const outlinePoints = getStroke(currentPoints, strokeOptions)
-  const pathData = getSvgPathFromStroke(outlinePoints)
-  currentPath.data(pathData)
+  currentPath.data(getSvgPathFromStroke(outlinePoints))
 })
 
-stage.on('pointerup', () => {
-  isDrawing = false
+function finishStroke() {
+  if (!stroking) return
+  stroking = false
   currentPoints = []
-  // Optional: Cache the finished path as a bitmap for massive performance gains
-  if (currentPath) {
-    currentPath.cache()
-  }
-})
+  if (currentPath && currentPath.data()) currentPath.cache()
+  currentPath = null
+}
+
+stage.on('pointerup pointercancel', finishStroke)
+window.addEventListener('pointerup', finishStroke)
+window.addEventListener('pointercancel', finishStroke)
 
 function exportPng() {
   // const stage = stageRef.current
