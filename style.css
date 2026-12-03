@@ -48,3 +48,7 @@
   animation-timing-function: ease-out;
   animation-fill-mode: forwards;
 }
+
+.gradient {
+  background: linear-gradient(180deg, #575695, #575695, #00ffd1);
+}
