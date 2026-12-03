@@ -52,3 +52,8 @@
 .gradient {
   background: linear-gradient(180deg, #575695, #575695, #00ffd1);
 }
+
+#container {
+  touch-action: none;
+  overflow: hidden;
+}
